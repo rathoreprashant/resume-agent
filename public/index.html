@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SmartCV Studio — AI Resume &amp; Career Builder</title>
+  <link rel="icon" type="image/png" href="/app-icon.png" />
+  <link rel="apple-touch-icon" href="/app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <div id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-row">
+        <img src="/app-icon.png" alt="SmartCV Studio" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">SmartCV Studio</h1>
+          <p class="brand-sub">Serverless AI Resume Builder &amp; Career Workspace</p>
+        </div>
+      </div>
+
+      <div class="segmented" id="authTabs">
+        <button class="seg-btn active" data-auth-mode="login">Sign In</button>
+        <button class="seg-btn" data-auth-mode="register">Create Account</button>
+      </div>
+
+      <form id="authForm" class="stack-md">
+        <div id="registerNameWrap" class="field hidden">
+          <label for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="Jane Doe" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="you@company.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="8" placeholder="Minimum 8 characters" autocomplete="current-password" />
+        </div>
+        <div id="authError" class="alert alert-error hidden"></div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">Sign In</button>
+      </form>
+      <p class="muted-note" style="margin-top: 14px;">First registered account automatically receives Admin role for RBAC management.</p>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-inline">
+          <img src="/app-icon.png" alt="SmartCV Studio" class="brand-logo sm" />
+          <span class="brand-name">SmartCV Studio</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="userRoleBadge" class="badge badge-neutral">member</span>
+        <span id="userNameLabel" class="user-name"></span>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <nav class="nav-list">
+          <button class="nav-item active" data-page="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Resumes Dashboard</span>
+          </button>
+          <button class="nav-item" data-page="builder" id="navBuilder">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
+            <span>AI Resume Builder</span>
+          </button>
+          <button class="nav-item" data-page="profile">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Master Profile &amp; CV</span>
+          </button>
+          <button class="nav-item" data-page="templates">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span>Template Gallery</span>
+          </button>
+          <button class="nav-item hidden" data-page="admin" id="navAdmin">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>RBAC &amp; Audit Admin</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <div id="globalToast" class="toast hidden"></div>
+
+        <!-- Page: Dashboard -->
+        <section id="page-dashboard" class="page active">
+          <div class="page-header">
+            <div>
+              <h2>My Resumes</h2>
+              <p class="page-sub">Manage tailored versions for each role, preview insights, and export PDF or DOCX.</p>
+            </div>
+            <button class="btn btn-primary" id="dashNewBtn">+ New Tailored Resume</button>
+          </div>
+          <div id="dashboardList" class="resume-grid"></div>
+        </section>
+
+        <!-- Page: AI Builder & Workspace -->
+        <section id="page-builder" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>AI Resume Builder</h2>
+              <p class="page-sub">Provide a job link or paste a job description. AI aligns your verified Master Profile without fabrication.</p>
+            </div>
+          </div>
+
+          <div class="card stack-md" id="builderFormCard">
+            <div class="grid-2">
+              <div class="field">
+                <label for="builderTargetRole">Target Role (Optional)</label>
+                <input id="builderTargetRole" type="text" placeholder="e.g. Software Engineer, AI Automation Architect" />
+              </div>
+              <div class="field">
+                <label for="builderTitle">Resume Version Title (Optional)</label>
+                <input id="builderTitle" type="text" placeholder="e.g. Stripe — Senior Backend Engineer" />
+              </div>
+            </div>
+
+            <div class="segmented" style="max-width: 360px;">
+              <button type="button" class="seg-btn active" data-jd-mode="text">Paste Job Description</button>
+              <button type="button" class="seg-btn" data-jd-mode="url">Job Posting URL</button>
+            </div>
+
+            <div id="jdTextWrap" class="field">
+              <label for="builderJdText">Job Description</label>
+              <textarea id="builderJdText" rows="6" placeholder="Paste the full job description here..."></textarea>
+            </div>
+
+            <div id="jdUrlWrap" class="field hidden">
+              <label for="builderJobUrl">Job Posting Link</label>
+              <input id="builderJobUrl" type="url" placeholder="https://..." />
+              <span class="field-hint">Note: Sites requiring login (e.g. LinkedIn) block bots; paste the JD text if a URL is blocked.</span>
+            </div>
+
+            <div class="field">
+              <label>Select Template</label>
+              <div id="builderTemplatePicker" class="template-mini-grid"></div>
+            </div>
+
+            <div id="builderError" class="alert alert-error hidden"></div>
+            <div class="row-end">
+              <button type="button" id="generateResumeBtn" class="btn btn-primary">
+                Generate Tailored Resume
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Resume Result Workspace -->
+          <div id="resumeWorkspace" class="hidden stack-lg" style="margin-top: 24px;">
+            <div class="card workspace-bar">
+              <div>
+                <h3 id="wsTitle" style="margin:0;">Tailored Resume</h3>
+                <div class="ws-meta" id="wsMeta"></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" id="wsToggleEditBtn">Edit Sections (Cards)</button>
+                <button class="btn btn-secondary btn-sm" id="wsRegenerateBtn">Regenerate</button>
+                <button class="btn btn-secondary btn-sm" id="wsDuplicateBtn">Duplicate</button>
+                <button class="btn btn-secondary btn-sm" id="wsDownloadPdfBtn">Download PDF</button>
+                <button class="btn btn-primary btn-sm" id="wsDownloadDocxBtn">Download DOCX</button>
+              </div>
+            </div>
+
+            <!-- Instant Template Switcher -->
+            <div class="card">
+              <div class="row-between" style="margin-bottom: 10px;">
+                <strong class="section-label">Switch Template Instantly (No Regeneration)</strong>
+                <span class="muted-note" id="wsCurrentTemplateLabel"></span>
+              </div>
+              <div id="wsTemplateSwitcher" class="template-pills"></div>
+            </div>
+
+            <div class="workspace-split">
+              <!-- Left: Live Preview or Card-Based Section Editor -->
+              <div class="card preview-panel">
+                <div class="row-between ws-panel-tabs" style="margin-bottom: 14px;">
+                  <div class="segmented" style="margin-bottom: 0; max-width: 280px;">
+                    <button type="button" class="seg-btn active" id="wsViewPreviewTab">Live Preview</button>
+                    <button type="button" class="seg-btn" id="wsViewCardsTab">Edit Cards</button>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm hidden" id="wsSaveCardsBtn">Save Manual Edits</button>
+                </div>
+
+                <div id="wsPreviewContainer"></div>
+
+                <div id="wsEditorContainer" class="hidden stack-md">
+                  <div class="card-section-shell">
+                    <div class="section-card-head">
+                      <span class="section-card-title">HEADER &amp; SUMMARY</span>
+                    </div>
+                    <div class="card stack-md">
+                      <div class="grid-2">
+                        <div class="field"><label>Resume Title</label><input id="edTitle" type="text" /></div>
+                        <div class="field"><label>Status</label>
+                          <select id="edStatus"><option value="draft">Draft</option><option value="final">Final</option></select>
+                        </div>
+                      </div>
+                      <div class="field"><label>Headline</label><input id="edHeadline" type="text" /></div>
+                      <div class="field"><label>Professional Summary</label><textarea id="edSummary" rows="4"></textarea></div>
+                    </div>
+                  </div>
+                  <div id="wsEditableCardsMount" class="stack-md"></div>
+                  <div class="row-end">
+                    <button class="btn btn-secondary" id="wsCancelEditBtn">Back to Preview</button>
+                    <button class="btn btn-primary" id="wsSaveEditBtn">Save All Changes</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Analysis, Optimize to 95%+, AI Copilot Chat & Insights -->
+              <div class="stack-md">
+                <div class="card">
+                  <div class="row-between" style="margin-bottom: 8px;">
+                    <h4 class="panel-title" style="margin:0;">JD Match Analysis</h4>
+                    <span class="badge badge-primary" id="wsMatchTierBadge">ATS Score</span>
+                  </div>
+                  <div class="score-hero">
+                    <div class="score-circle" id="wsOverallScore">0%</div>
+                    <div>
+                      <div class="score-label">Overall Match</div>
+                      <div class="muted-note">Based on skills, experience &amp; keywords</div>
+                    </div>
+                  </div>
+                  <div class="score-bars stack-sm">
+                    <div class="bar-row"><span>Skills Match</span><span id="wsSkillsScore">0%</span></div>
+                    <div class="progress"><div id="wsSkillsBar" class="progress-fill"></div></div>
+                    <div class="bar-row"><span>Experience Match</span><span id="wsExpScore">0%</span></div>
+                    <div class="progress"><div id="wsExpBar" class="progress-fill"></div></div>
+                    <div class="bar-row"><span>Keyword Match</span><span id="wsKwScore">0%</span></div>
+                    <div class="progress"><div id="wsKwBar" class="progress-fill"></div></div>
+                  </div>
+
+                  <div class="optimize-cta-box" id="wsOptimizeBox">
+                    <button type="button" id="wsOptimizeBtn" class="btn btn-amber btn-full">
+                      ✨ Optimize CV to 95%+ Match
+                    </button>
+                    <p class="muted-note" style="margin: 6px 0 0; font-size: 11.5px;">
+                      Tailors descriptions using only your Master Profile. Companies, job titles, dates &amp; education stay unchanged. Preview &amp; approve before applying.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Real-Time AI Resume Chatbot -->
+                <div class="card stack-sm" id="wsChatCard">
+                  <div class="row-between">
+                    <h4 class="panel-title" style="margin:0;">AI Resume Copilot</h4>
+                    <button type="button" class="btn btn-ghost btn-sm hidden" id="wsChatUndoBtn">Undo Last Edit</button>
+                  </div>
+                  <p class="muted-note" style="margin:0;">Ask AI to edit bullets, refine your summary, or emphasize JD keywords in real time.</p>
+                  <div id="wsChatMessages" class="chat-messages">
+                    <div class="chat-bubble assistant">
+                      Hi! Tell me what to adjust in this resume (e.g. “Make my summary focus on AI workflow automation” or “Shorten experience bullets”).
+                    </div>
+                  </div>
+                  <div class="chat-quick-chips">
+                    <button type="button" class="quick-chip" data-chat-prompt="Align my summary and headline closer to the JD keywords">Align summary</button>
+                    <button type="button" class="quick-chip" data-chat-prompt="Make experience bullet points concise and impact-focused">Shorten bullets</button>
+                    <button type="button" class="quick-chip" data-chat-prompt="What JD keywords am I missing and how can I improve?">Check gaps</button>
+                  </div>
+                  <form id="wsChatForm" class="chat-input-row">
+                    <input id="wsChatInput" type="text" placeholder="Ask AI to edit your resume..." autocomplete="off" />
+                    <button type="submit" id="wsChatSendBtn" class="btn btn-primary btn-sm">Send</button>
+                  </form>
+                </div>
+
+                <div class="card stack-sm">
+                  <h4 class="panel-title">Why This Resume Fits</h4>
+                  <p id="wsRelevanceText" class="body-sm"></p>
+                  <strong class="sub-label">What Changed vs. Original CV</strong>
+                  <ul id="wsChangesList" class="bullet-list"></ul>
+                </div>
+
+                <div class="card stack-sm">
+                  <h4 class="panel-title">Keywords &amp; Gaps</h4>
+                  <strong class="sub-label">Matched Keywords</strong>
+                  <div id="wsMatchedChips" class="chip-wrap"></div>
+                  <strong class="sub-label" style="margin-top:8px;">Missing Skills</strong>
+                  <div id="wsMissingChips" class="chip-wrap"></div>
+                  <strong class="sub-label" style="margin-top:8px;">Improvement Suggestions</strong>
+                  <ul id="wsSuggestionsList" class="bullet-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Page: Master Profile & CV Upload -->
+        <section id="page-profile" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>Master Profile &amp; CV</h2>
+              <p class="page-sub">Upload your PDF/DOCX CV, preview the original document, and edit every section cleanly using cards.</p>
+            </div>
+            <button class="btn btn-primary" id="saveProfileBtn">Save Master Profile</button>
+          </div>
+
+          <div class="card upload-box" id="cvUploadCard">
+            <div>
+              <strong>Import Existing CV (PDF / DOCX / TXT)</strong>
+              <p class="muted-note" style="margin:4px 0;">Stored privately in Cloudflare R2. AI extracts your career data into editable cards below.</p>
+              <div id="currentCvInfo" class="muted-note"></div>
+            </div>
+            <div class="btn-row">
+              <input type="file" id="cvFileInput" accept=".pdf,.docx,.txt,.md" class="hidden" />
+              <button class="btn btn-secondary" id="chooseCvBtn">Upload &amp; Extract CV</button>
+              <button class="btn btn-secondary hidden" id="previewSourceCvBtn">Preview Original CV</button>
+              <button class="btn btn-ghost hidden" id="downloadSourceCvBtn">Download CV</button>
+            </div>
+          </div>
+
+          <form id="profileForm" class="stack-md" style="margin-top: 20px;">
+            <div class="card stack-md">
+              <h3 class="panel-title">Identity, Links &amp; Career Preferences</h3>
+              <div class="grid-3">
+                <div class="field"><label>Full Name</label><input id="pfName" type="text" /></div>
+                <div class="field"><label>Email</label><input id="pfEmail" type="email" /></div>
+                <div class="field"><label>Phone</label><input id="pfPhone" type="text" /></div>
+                <div class="field"><label>Location</label><input id="pfLocation" type="text" placeholder="City, Country" /></div>
+                <div class="field"><label>Domain / Industry</label><input id="pfDomain" type="text" placeholder="e.g. AI Automation, Software Engineering" /></div>
+                <div class="field"><label>Experience Level</label>
+                  <select id="pfExpLevel">
+                    <option value="entry">Entry Level</option>
+                    <option value="mid">Mid Level</option>
+                    <option value="senior">Senior</option>
+                    <option value="lead">Lead / Principal</option>
+                    <option value="executive">Executive</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Professional Headline</label><input id="pfHeadline" type="text" placeholder="e.g. AI &amp; Automation Solutions Architect" /></div>
+              <div class="grid-3">
+                <div class="field"><label>LinkedIn URL</label><input id="pfLinkedin" type="url" placeholder="https://linkedin.com/in/..." /></div>
+                <div class="field"><label>GitHub URL</label><input id="pfGithub" type="url" placeholder="https://github.com/..." /></div>
+                <div class="field"><label>Portfolio / Website URL</label><input id="pfPortfolio" type="url" placeholder="https://..." /></div>
+              </div>
+
+              <!-- Extended Optional Career Fields inspired by leading resume platforms -->
+              <div class="grid-3">
+                <div class="field"><label>Target Roles (comma-separated)</label><input id="pfTargetRoles" type="text" placeholder="Software Engineer, Solutions Architect" /></div>
+                <div class="field"><label>Preferred Work Mode</label>
+                  <select id="pfWorkMode">
+                    <option value="any">Any</option>
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">On-site</option>
+                  </select>
+                </div>
+                <div class="field"><label>Preferred Locations (Optional)</label><input id="pfPreferredLocations" type="text" placeholder="Remote, Bangalore, London" /></div>
+              </div>
+              <div class="grid-4">
+                <div class="field"><label>Years of Experience (Optional)</label><input id="pfYearsExp" type="text" placeholder="e.g. 5+ years" /></div>
+                <div class="field"><label>Work Authorization (Optional)</label><input id="pfWorkAuth" type="text" placeholder="e.g. Authorized in India / US Visa" /></div>
+                <div class="field"><label>Notice Period / Availability</label><input id="pfNoticePeriod" type="text" placeholder="e.g. Immediate / 30 days" /></div>
+                <div class="field"><label>Target Compensation (Optional)</label><input id="pfSalaryExp" type="text" placeholder="e.g. $120k–$150k / Negotiable" /></div>
+              </div>
+              <div class="field"><label>Professional Summary</label><textarea id="pfSummary" rows="4" placeholder="Concise overview of your impact, domain strengths, and technical focus..."></textarea></div>
+            </div>
+
+            <!-- Card-Based Profile Sections Mount (NO raw JSON) -->
+            <div id="profileCardsMount" class="stack-lg"></div>
+          </form>
+        </section>
+
+        <!-- Page: Template Gallery -->
+        <section id="page-templates" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>Resume Template Gallery</h2>
+              <p class="page-sub">Preview ATS-ready designs or build your own custom template. Switch templates anytime without regenerating.</p>
+            </div>
+            <button class="btn btn-amber" id="openCustomTemplateBtn">+ Create Custom Template</button>
+          </div>
+          <div id="templateCategoryFilters" class="template-pills" style="margin-bottom: 16px;"></div>
+          <div id="templateGalleryGrid" class="template-gallery-grid"></div>
+        </section>
+
+        <!-- Page: Admin RBAC -->
+        <section id="page-admin" class="page hidden">
+          <div class="page-header">
+            <div>
+              <h2>RBAC &amp; User Management</h2>
+              <p class="page-sub">Manage user roles (Admin, Member, Viewer), account status, and audit trail.</p>
+            </div>
+          </div>
+          <div class="card stack-md">
+            <h3 class="panel-title">Users</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="adminUsersTable">
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Resumes</th><th>Actions</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card stack-md" style="margin-top: 20px;">
+            <h3 class="panel-title">Recent Audit Logs</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="adminAuditTable">
+                <thead>
+                  <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Resource</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Template Preview Modal -->
+  <div id="templateModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeTemplateModalBg"></div>
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <h3 id="modalTemplateTitle" style="margin:0;">Template Preview</h3>
+        <button class="btn btn-ghost btn-sm" id="closeTemplateModalBtn">Close</button>
+      </div>
+      <div id="modalTemplateBody" class="modal-preview-body"></div>
+    </div>
+  </div>
+
+  <!-- Original CV Preview Modal -->
+  <div id="cvPreviewModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeCvPreviewBg"></div>
+    <div class="modal-card modal-wide">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <div>
+          <h3 id="cvPreviewTitle" style="margin:0;">Original Uploaded CV</h3>
+          <span class="muted-note" id="cvPreviewSubtitle"></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="cvPreviewToggleModeBtn">View Extracted Text</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeCvPreviewBtn">Close</button>
+        </div>
+      </div>
+      <div id="cvPreviewPdfWrap" class="hidden">
+        <iframe id="cvPreviewIframe" class="cv-pdf-frame" title="Original CV Preview"></iframe>
+      </div>
+      <div id="cvPreviewTextWrap" class="cv-text-preview hidden"></div>
+    </div>
+  </div>
+
+  <!-- Optimization 95%+ Approval Modal -->
+  <div id="optimizeApprovalModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeOptModalBg"></div>
+    <div class="modal-card modal-wide">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <div>
+          <h3 style="margin:0;">Review 95%+ JD Optimization</h3>
+          <span class="muted-note">Approve these updates to apply them to your resume</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeOptModalBtn">Close</button>
+      </div>
+
+      <div class="opt-score-banner">
+        <div class="opt-score-compare">
+          <div>
+            <span class="muted-note">Before</span>
+            <strong id="optBeforeScore" class="opt-score-num">0%</strong>
+          </div>
+          <span class="opt-arrow">→</span>
+          <div>
+            <span class="muted-note">After Optimization</span>
+            <strong id="optAfterScore" class="opt-score-num opt-high">0%</strong>
+          </div>
+        </div>
+        <div class="opt-trust-pill">Verified Master Profile Only • Company Names, Titles, Dates &amp; Education Unchanged</div>
+      </div>
+
+      <div class="card stack-sm" style="margin-bottom: 14px; background: var(--surface-alt);">
+        <strong class="sub-label">What Was Optimized</strong>
+        <ul id="optNotesList" class="bullet-list"></ul>
+      </div>
+
+      <div id="optPreviewBody" class="modal-preview-body" style="max-height: 46vh; overflow-y: auto;"></div>
+
+      <div class="row-end" style="margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" id="rejectOptBtn">Discard</button>
+        <button type="button" class="btn btn-primary" id="approveOptBtn">Approve &amp; Put in CV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Item Editor Modal (shared for Profile & Resume Cards) -->
+  <div id="itemEditorModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeItemEditorBg"></div>
+    <div class="modal-card" style="max-width: 620px;">
+      <div class="row-between" style="margin-bottom: 14px;">
+        <h3 id="itemEditorTitle" style="margin:0;">Edit Item</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeItemEditorBtn">Close</button>
+      </div>
+      <form id="itemEditorForm" class="stack-md"></form>
+    </div>
+  </div>
+
+  <!-- Custom Template Creator Modal -->
+  <div id="customTemplateModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeCustomTplBg"></div>
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="row-between" style="margin-bottom: 14px;">
+        <h3 style="margin:0;">Create Custom Resume Template</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeCustomTplBtn">Close</button>
+      </div>
+      <form id="customTemplateForm" class="stack-md">
+        <div class="grid-2">
+          <div class="field">
+            <label for="ctName">Template Name</label>
+            <input id="ctName" type="text" required placeholder="e.g. Executive Indigo" />
+          </div>
+          <div class="field">
+            <label for="ctBestFor">Best For</label>
+            <input id="ctBestFor" type="text" placeholder="e.g. AI &amp; Cloud Leadership" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="ctLayout">Layout Structure</label>
+            <select id="ctLayout">
+              <option value="single">Single Column</option>
+              <option value="sidebar">Two-Column Sidebar</option>
+              <option value="centered">Centered Classic</option>
+              <option value="banner">Accent Banner Header</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ctDensity">Spacing Density</label>
+            <select id="ctDensity">
+              <option value="balanced">Balanced</option>
+              <option value="compact">Compact (1-Page Fit)</option>
+              <option value="spacious">Spacious (Executive)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ctAccent">Accent Color</label>
+            <input id="ctAccent" type="color" value="#2563eb" style="height: 40px; padding: 4px;" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ctFont">Typography Style</label>
+          <select id="ctFont">
+            <option value="Inter, system-ui, sans-serif">Modern Sans (Inter)</option>
+            <option value="Georgia, Cambria, serif">Executive Serif (Georgia)</option>
+            <option value="Arial, Helvetica, sans-serif">Pure ATS Sans (Arial)</option>
+            <option value="Inter, Consolas, monospace">Technical Hybrid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ctDesc">Description</label>
+          <input id="ctDesc" type="text" placeholder="Short description of this template style" />
+        </div>
+        <div class="row-end">
+          <button type="button" class="btn btn-secondary" id="cancelCustomTplBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Custom Template</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

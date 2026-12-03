@@ -1,0 +1,28 @@
+name = "resume-agent-cloudflare"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "resume_agent_db"
+database_id = "0ec263e8-5672-4b63-810b-6bd410740870"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "CV_BUCKET"
+bucket_name = "resume-agent-cvs"
+
+[ai]
+binding = "AI"
+
+[vars]
+APP_NAME = "SmartCV Studio"
+AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+AI_FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
+# Set JWT_SECRET via `wrangler secret put JWT_SECRET` in production
+JWT_SECRET = "dev-local-secret-change-in-production"
